@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликер Игра - Обновление 1.3</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c1d 0%, #16163b 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff9a9e, #fad0c4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(255, 154, 158, 0.3);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .level-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 20px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .level-badge {
+            background: linear-gradient(145deg, #ff9a9e, #fad0c4);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(255, 154, 158, 0.4);
+        }
+        
+        .level-text {
+            font-size: 1.2rem;
+        }
+        
+        .level-progress {
+            flex: 1;
+            min-width: 200px;
+            max-width: 300px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4dffea, #2acfde);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: progressShine 2s infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            color: #a0a0c0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        .tab.active {
+            background: linear-gradient(145deg, #4dffea, #2acfde);
+            color: #16213e;
+            box-shadow: 0 5px 15px rgba(77, 255, 234, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .clicker-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .clicker-section.level2 {
+            background: rgba(77, 255, 234, 0.05);
+            border: 2px solid rgba(77, 255, 234, 0.2);
+        }
+        
+        .level-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(145deg, #ff9a9e, #fad0c4);
+            color: #0c0c1d;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .upgrades-section {
+            flex: 2;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .score-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .score-label {
+            font-size: 1.4rem;
+            color: #a0a0c0;
+            margin-bottom: 10px;
+        }
+        
+        .score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #4dffea;
+            text-shadow: 0 0 15px rgba(77, 255, 234, 0.5);
+        }
+        
+        .clicker-btn {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ff9a9e, #fad0c4);
+            border: none;
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 15px 35px rgba(255, 154, 158, 0.4);
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Скины для кнопки */
+        .clicker-btn.default-skin {
+            background: linear-gradient(145deg, #ff9a9e, #fad0c4);
+            box-shadow: 0 15px 35px rgba(255, 154, 158, 0.4);
+        }
+        
+        .clicker-btn.golden-skin {
+            background: linear-gradient(145deg, #FFD700, #FFA500);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.5);
+        }
+        
+        .clicker-btn.space-skin {
+            background: linear-gradient(145deg, #4A00E0, #8E2DE2);
+            box-shadow: 0 15px 35px rgba(142, 45, 226, 0.5);
+        }
+        
+        .clicker-btn.cyber-skin {
+            background: linear-gradient(145deg, #00F5FF, #00D2FF);
+            box-shadow: 0 15px 35px rgba(0, 245, 255, 0.5);
+        }
+        
+        .clicker-btn.nature-skin {
+            background: linear-gradient(145deg, #00b09b, #96c93d);
+            box-shadow: 0 15px 35px rgba(0, 176, 155, 0.5);
+        }
+        
+        .clicker-btn.fire-skin {
+            background: linear-gradient(145deg, #ff416c, #ff4b2b);
+            box-shadow: 0 15px 35px rgba(255, 65, 108, 0.5);
+        }
+        
+        .clicker-btn.level2 {
+            background: linear-gradient(145deg, #4dffea, #2acfde);
+            box-shadow: 0 15px 35px rgba(77, 255, 234, 0.4);
+        }
+        
+        .clicker-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(255, 154, 158, 0.6);
+        }
+        
+        .clicker-btn.level2:hover {
+            box-shadow: 0 20px 40px rgba(77, 255, 234, 0.6);
+        }
+        
+        .clicker-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 20px rgba(255, 154, 158, 0.4);
+        }
+        
+        .clicker-btn.level2:active {
+            box-shadow: 0 5px 20px rgba(77, 255, 234, 0.4);
+        }
+        
+        .clicker-btn i {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+        
+        .click-power {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            color: #4dffea;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4dffea;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+        }
+        
+        .upgrades-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #fad0c4;
+            text-align: center;
+        }
+        
+        .upgrade-category {
+            margin-bottom: 30px;
+        }
+        
+        .category-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #a0a0c0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .upgrade {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .upgrade:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+        
+        .upgrade-info {
+            flex: 1;
+        }
+        
+        .upgrade-name {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        
+        .upgrade-description {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+        }
+        
+        .upgrade-cost {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff9a9e;
+            margin-right: 15px;
+        }
+        
+        .buy-btn {
+            background: linear-gradient(to right, #4dffea, #2acfde);
+            border: none;
+            color: #16213e;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .buy-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(77, 255, 234, 0.4);
+        }
+        
+        .buy-btn:disabled {
+            background: #555;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .upgrade-count {
+            color: #4dffea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .click-effect {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: floatUp 1s forwards;
+            z-index: 100;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(0.5);
+            }
+        }
+        
+        .auto-clickers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .auto-clicker {
+            background: rgba(77, 255, 234, 0.1);
+            border-radius: 10px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .auto-clicker i {
+            color: #4dffea;
+            font-size: 1.2rem;
+        }
+        
+        .auto-clicker span {
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .mini-games {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .mini-games-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #fad0c4;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .mini-games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .mini-game-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .mini-game-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .mini-game-card.locked {
+            opacity: 0.6;
+            filter: grayscale(0.7);
+            cursor: not-allowed;
+        }
+        
+        .mini-game-icon {
+            font-size: 3.5rem;
+            color: #4dffea;
+        }
+        
+        .mini-game-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        
+        .mini-game-description {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+        }
+        
+        .mini-game-reward {
+            font-size: 1rem;
+            color: #ff9a9e;
+            font-weight: bold;
+        }
+        
+        .mini-game-unlock {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+            font-style: italic;
+        }
+        
+        .game-container {
+            display: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .game-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .game-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #4dffea;
+        }
+        
+        .game-instructions {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            color: #a0a0c0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .game-area-specific {
+            margin: 30px 0;
+            min-height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .game-stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+        
+        .game-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4dffea;
+        }
+        
+        .game-stat-label {
+            font-size: 1rem;
+            color: #a0a0c0;
+        }
+        
+        .game-button {
+            background: linear-gradient(to right, #4dffea, #2acfde);
+            border: none;
+            color: #16213e;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        .game-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(77, 255, 234, 0.4);
+        }
+        
+        /* Новогодняя мини-игра */
+        .snowflake {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        .gift {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #ff416c, #ff4b2b);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+        
+        .gift:hover {
+            transform: scale(1.1);
+        }
+        
+        .gift-collected {
+            animation: giftCollect 0.5s forwards;
+        }
+        
+        @keyframes giftCollect {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0) translateY(-50px); opacity: 0; }
+        }
+        
+        /* Аркадная мини-игра */
+        .target {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, #4dffea, #2acfde);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #16213e;
+            box-shadow: 0 5px 15px rgba(77, 255, 234, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .target:hover {
+            transform: scale(1.1);
+        }
+        
+        .target-hit {
+            animation: targetHit 0.5s forwards;
+        }
+        
+        @keyframes targetHit {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0) rotate(180deg); opacity: 0; }
+        }
+        
+        /* Мини-игра с запоминанием */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 15px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .memory-card {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, #4A00E0, #8E2DE2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .memory-card.flipped {
+            background: linear-gradient(145deg, #00b09b, #96c93d);
+            transform: rotateY(180deg);
+        }
+        
+        .memory-card.matched {
+            background: linear-gradient(145deg, #FFD700, #FFA500);
+            cursor: default;
+        }
+        
+        .skins-shop {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .skins-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #fad0c4;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .skins-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        
+        .skin-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .skin-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-5px);
+        }
+        
+        .skin-item.selected {
+            background: rgba(77, 255, 234, 0.15);
+            border: 2px solid #4dffea;
+        }
+        
+        .skin-item.locked {
+            opacity: 0.7;
+            filter: grayscale(0.5);
+        }
+        
+        .skin-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .skin-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .skin-price {
+            font-size: 1.1rem;
+            color: #ff9a9e;
+            font-weight: bold;
+        }
+        
+        .skin-buy-btn {
+            background: linear-gradient(to right, #4dffea, #2acfde);
+            border: none;
+            color: #16213e;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        
+        .skin-buy-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 10px rgba(77, 255, 234, 0.4);
+        }
+        
+        .skin-buy-btn:disabled {
+            background: #555;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .skin-owned-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4dffea;
+            color: #16213e;
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .news-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .news-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #fad0c4;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .news-article {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .news-article:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+        
+        .news-article-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #4dffea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .news-article-date {
+            font-size: 0.9rem;
+            color: #ff9a9e;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .news-article-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #a0a0c0;
+        }
+        
+        .news-article-highlight {
+            background: rgba(77, 255, 234, 0.1);
+            border-left: 4px solid #4dffea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .achievements {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .achievements-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #fad0c4;
+            text-align: center;
+        }
+        
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .achievement {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+        
+        .achievement.locked {
+            opacity: 0.5;
+        }
+        
+        .achievement.unlocked {
+            background: rgba(77, 255, 234, 0.1);
+            border-left: 4px solid #4dffea;
+        }
+        
+        .achievement-icon {
+            font-size: 2rem;
+            color: #ff9a9e;
+        }
+        
+        .achievement-info h4 {
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        
+        .achievement-info p {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+        }
+        
+        .admin-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .admin-btn {
+            background: linear-gradient(145deg, #ff4757, #ff3838);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .admin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.6);
+        }
+        
+        .sound-controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .sound-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .sound-btn.active {
+            background: rgba(77, 255, 234, 0.2);
+            color: #4dffea;
+        }
+        
+        .notification-bell {
+            position: fixed;
+            top: 90px;
+            left: 20px;
+            z-index: 1000;
+        }
+        
+        .notification-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .notification-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            font-size: 0.7rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            animation: modalAppear 0.5s ease;
+        }
+        
+        @keyframes modalAppear {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #4dffea;
+        }
+        
+        .modal p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #a0a0c0;
+        }
+        
+        .modal-btn {
+            background: linear-gradient(to right, #4dffea, #2acfde);
+            border: none;
+            color: #16213e;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        .modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(77, 255, 234, 0.4);
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1500;
+            display: none;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            background: #ff9a9e;
+            top: -20px;
+            animation: fall 3s linear forwards;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .quick-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .quick-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0a0c0;
+            font-size: 0.9rem;
+        }
+        
+        .disclaimer {
+            font-size: 0.8rem;
+            margin-top: 10px;
+            color: #888;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .clicker-btn {
+                width: 180px;
+                height: 180px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .admin-panel {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: center;
+            }
+            
+            .sound-controls, .notification-bell {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 20px;
+                justify-content: center;
+            }
+            
+            .game-info {
+                justify-content: center;
+            }
+            
+            .skins-grid, .mini-games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sound-controls">
+        <button class="sound-btn" id="musicBtn">
+            <i class="fas fa-music"></i>
+        </button>
+        <button class="sound-btn" id="soundBtn">
+            <i class="fas fa-volume-up"></i>
+        </button>
+    </div>
+    
+    <div class="notification-bell">
+        <button class="notification-btn" id="notificationBtn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationBadge">1</span>
+        </button>
+    </div>
+    
+    <div class="admin-panel">
+        <button class="admin-btn" id="adminBtn">
+            <i class="fas fa-user-secret"></i> Админ
+        </button>
+    </div>
+    
+    <div class="modal" id="levelUpModal">
+        <div class="modal-content">
+            <h2>Уровень 2 открыт!</h2>
+            <p>Поздравляем! Вы набрали 75,000 очков и открыли второй уровень игры!</p>
+            <p>Теперь вам нужно набрать 130,000 очков, чтобы завершить игру.</p>
+            <button class="modal-btn" id="continueBtn">Продолжить на уровне 2</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <h2>Поздравляем!</h2>
+            <p>Вы успешно завершили игру, набрав 130,000 очков на втором уровне!</p>
+            <p>Вы настоящий мастер кликера! Игра пройдена!</p>
+            <button class="modal-btn" id="restartBtn">Начать заново</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <h2>Панель администратора</h2>
+            <p>Быстрый переход по уровням:</p>
+            <button class="modal-btn" id="completeLevel1Btn">Завершить 1 уровень (75K)</button>
+            <button class="modal-btn" id="completeLevel2Btn">Завершить 2 уровень (130K)</button>
+            <button class="modal-btn" id="resetGameBtn">Сбросить игру</button>
+            <button class="modal-btn" id="closeAdminBtn">Закрыть</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-bell"></i> Уведомления</h2>
+            <div id="notificationList">
+                <!-- Уведомления будут добавляться сюда -->
+            </div>
+            <button class="modal-btn" id="closeNotificationBtn">Закрыть</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="miniGameRewardModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-trophy"></i> Награда за мини-игру!</h2>
+            <p id="rewardMessage"></p>
+            <div class="score" id="rewardAmount" style="font-size: 3rem; margin: 20px 0;"></div>
+            <button class="modal-btn" id="closeRewardBtn">Забрать награду</button>
+        </div>
+    </div>
+    
+    <div class="celebration" id="celebration"></div>
+    
+    <!-- Аудио элементы -->
+    <audio id="clickSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="buySound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="levelUpSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="gameSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="backgroundMusic" loop preload="auto">
+        <source src="https://assets.mixkit.co/music/preview/mixkit-deep-relaxation-443.mp3" type="audio/mpeg">
+    </audio>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-mouse-pointer"></i> КЛИКЕР ИГРА - ОБНОВЛЕНИЕ 1.3</h1>
+            <p class="subtitle">Новые мини-игры, исправления баланса и многое другое!</p>
+            
+            <div class="game-info">
+                <div class="level-info">
+                    <div class="level-badge" id="currentLevel">1</div>
+                    <div class="level-text">
+                        <div>Уровень <span id="levelDisplay">1</span></div>
+                        <div class="level-progress">
+                            <div>Цель: <span id="levelGoal">75,000</span> очков</div>
+                            <div class="progress-bar">
+                                <div class="progress" id="levelProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="total-score">0</div>
+                        <div class="stat-label">Всего очков</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="play-time">0:00</div>
+                        <div class="stat-label">Время игры</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="main">
+                <i class="fas fa-gamepad"></i> Основная игра
+            </button>
+            <button class="tab" data-tab="miniGames">
+                <i class="fas fa-puzzle-piece"></i> Мини-игры
+            </button>
+            <button class="tab" data-tab="skins">
+                <i class="fas fa-palette"></i> Скины
+            </button>
+            <button class="tab" data-tab="news">
+                <i class="fas fa-newspaper"></i> Новости
+                <span class="notification-badge" id="newsBadge" style="position: static; margin-left: 5px;">1</span>
+            </button>
+        </div>
+        
+        <!-- Основная игра -->
+        <div class="tab-content active" id="mainTab">
+            <div class="game-area">
+                <section class="clicker-section" id="clickerSection">
+                    <div class="level-indicator">Уровень <span id="levelIndicator">1</span></div>
+                    
+                    <div class="score-container">
+                        <div class="score-label">Очки на текущем уровне:</div>
+                        <div class="score" id="score">0</div>
+                    </div>
+                    
+                    <button class="clicker-btn default-skin" id="clicker">
+                        <i class="fas fa-hand-pointer"></i>
+                        КЛИКНИ!
+                        <div class="click-power">+<span id="click-power">1</span> за клик</div>
+                    </button>
+                    
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="clicks-per-second">0</div>
+                            <div class="stat-label">Кликов/сек</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="total-clicks">0</div>
+                            <div class="stat-label">Всего кликов</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="total-upgrades">0</div>
+                            <div class="stat-label">Улучшений</div>
+                        </div>
+                    </div>
+                    
+                    <div class="auto-clickers" id="auto-clickers">
+                        <!-- Автокликеры будут добавляться сюда -->
+                    </div>
+                    
+                    <div class="quick-buttons">
+                        <button class="quick-btn" id="saveBtn">
+                            <i class="fas fa-save"></i> Сохранить
+                        </button>
+                        <button class="quick-btn" id="exportBtn">
+                            <i class="fas fa-file-export"></i> Экспорт
+                        </button>
+                        <button class="quick-btn" id="importBtn">
+                            <i class="fas fa-file-import"></i> Импорт
+                        </button>
+                    </div>
+                </section>
+                
+                <section class="upgrades-section">
+                    <h2 class="upgrades-title"><i class="fas fa-arrow-up"></i> УЛУЧШЕНИЯ УРОВНЯ <span id="upgradeLevel">1</span></h2>
+                    
+                    <div class="upgrade-category">
+                        <h3 class="category-title"><i class="fas fa-mouse"></i> Улучшения клика</h3>
+                        <div id="click-upgrades">
+                            <!-- Улучшения клика будут добавляться сюда -->
+                        </div>
+                    </div>
+                    
+                    <div class="upgrade-category">
+                        <h3 class="category-title"><i class="fas fa-robot"></i> Автокликеры</h3>
+                        <div id="auto-upgrades">
+                            <!-- Автокликеры будут добавляться сюда -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <div class="achievements">
+                <h3 class="achievements-title"><i class="fas fa-trophy"></i> ДОСТИЖЕНИЯ</h3>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- Достижения будут добавляться сюда -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Мини-игры -->
+        <div class="tab-content" id="miniGamesTab">
+            <div class="mini-games">
+                <h3 class="mini-games-title"><i class="fas fa-puzzle-piece"></i> МИНИ-ИГРЫ</h3>
+                <p style="text-align: center; margin-bottom: 25px; color: #a0a0c0;">Играйте в мини-игры, чтобы заработать дополнительные очки!</p>
+                
+                <div class="mini-games-grid" id="miniGamesGrid">
+                    <!-- Мини-игры будут добавляться сюда -->
+                </div>
+                
+                <!-- Контейнер для активной мини-игры -->
+                <div class="game-container" id="activeGameContainer">
+                    <!-- Контент мини-игры будет загружен сюда -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Магазин скинов -->
+        <div class="tab-content" id="skinsTab">
+            <div class="skins-shop">
+                <h3 class="skins-title"><i class="fas fa-palette"></i> МАГАЗИН СКИНОВ</h3>
+                <div class="skins-grid" id="skinsGrid">
+                    <!-- Скины будут добавляться сюда -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Новости -->
+        <div class="tab-content" id="newsTab">
+            <div class="news-section">
+                <h3 class="news-title"><i class="fas fa-newspaper"></i> НОВОСТИ И ОБНОВЛЕНИЯ</h3>
+                
+                <div class="news-article">
+                    <h4 class="news-article-title"><i class="fas fa-star" style="color: #FFD700;"></i> Обновление 1.3 - Игровое обновление</h4>
+                    <span class="news-article-date">31 декабря 2023</span>
+                    <div class="news-article-content">
+                        <p>Приветствуем, кликеры! Мы рады представить вам крупнейшее обновление игры!</p>
+                        
+                        <div class="news-article-highlight">
+                            <strong>Основные нововведения:</strong>
+                            <ul style="margin-top: 10px; padding-left: 20px;">
+                                <li>Добавлены 3 новые мини-игры</li>
+                                <li>Новогодняя мини-игра с тематическими наградами</li>
+                                <li>Исправлен баланс уровней (75K для 1 уровня, 130K для 2 уровня)</li>
+                                <li>Добавлена система уведомлений</li>
+                                <li>Новый раздел "Новости" для отслеживания обновлений</li>
+                                <li>Исправлены проблемы со звуками</li>
+                            </ul>
+                        </div>
+                        
+                        <p><strong>Новогодняя мини-игра:</strong> Ловите падающие подарки и зарабатывайте бонусные очки! Доступна только в праздничный период.</p>
+                        
+                        <p><strong>Баланс:</strong> Мы пересмотрели баланс игры на основе ваших отзывов. Теперь прогрессировать стало интереснее и честнее.</p>
+                        
+                        <p><strong>Что дальше?</strong> В следующем обновлении планируем добавить систему квестов и новые типы улучшений.</p>
+                    </div>
+                </div>
+                
+                <div class="news-article">
+                    <h4 class="news-article-title"><i class="fas fa-gamepad"></i> Обновление 1.2 - Магазин скинов</h4>
+                    <span class="news-article-date">15 декабря 2023</span>
+                    <div class="news-article-content">
+                        <p>В предыдущем обновлении мы добавили:</p>
+                        <ul style="margin: 10px 0 10px 20px;">
+                            <li>Магазин скинов с 6 уникальными оформлениями</li>
+                            <li>Систему достижений</li>
+                            <li>Звуковые эффекты и фоновую музыку</li>
+                            <li>Панель администратора для тестирования</li>
+                        </ul>
+                        <p>Спасибо за ваши отзывы и предложения!</p>
+                    </div>
+                </div>
+                
+                <div class="news-article">
+                    <h4 class="news-article-title"><i class="fas fa-rocket"></i> Запуск игры - Обновление 1.0</h4>
+                    <span class="news-article-date">1 декабря 2023</span>
+                    <div class="news-article-content">
+                        <p>Добро пожаловать в игру-кликер! В первоначальной версии были представлены:</p>
+                        <ul style="margin: 10px 0 10px 20px;">
+                            <li>Два уровня с разными улучшениями</li>
+                            <li>Система автокликеров</li>
+                            <li>Прогресс и сохранение игры</li>
+                            <li>Адаптивный дизайн</li>
+                        </ul>
+                        <p>Игра создана нейросетью DeepSeek и постоянно развивается!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Кликер Игра - Обновление 1.3 &copy; 2023 | Создано с помощью нейросети DeepSeek</p>
+            <div class="disclaimer">
+                <p>Эта игра создана нейросетью DeepSeek и является демонстрационным проектом.</p>
+                <p>Игра не является коммерческим продуктом и создана исключительно в образовательных целях.</p>
+                <p>Все звуковые эффекты и музыка взяты из открытых источников (Mixkit).</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Игровые переменные
+        let score = 0;
+        let totalScore = 0;
+        let clickPower = 1;
+        let totalClicks = 0;
+        let totalUpgrades = 0;
+        let clicksPerSecond = 0;
+        let currentLevel = 1;
+        let levelGoal = 75000; // Изменено с 50000 на 75000
+        let levelScore = 0;
+        let playTime = 0;
+        let gameCompleted = false;
+        
+        // Настройки звука
+        let soundEnabled = true;
+        let musicEnabled = true;
+        
+        // Текущий скин
+        let currentSkin = 'default';
+        
+        // Мини-игры
+        let activeMiniGame = null;
+        let miniGamesPlayed = 0;
+        let miniGameActive = false;
+        
+        // Уведомления
+        let notifications = [
+            { id: 1, title: "Добро пожаловать!", message: "Игра была обновлена до версии 1.3!", read: false, date: new Date() },
+            { id: 2, title: "Новые мини-игры", message: "Добавлены 3 новые мини-игры! Проверьте вкладку 'Мини-игры'.", read: false, date: new Date() },
+            { id: 3, title: "Исправление баланса", message: "Баланс уровней изменен: 1 уровень - 75K, 2 уровень - 130K.", read: false, date: new Date() }
+        ];
+        
+        // Скины
+        const skins = [
+            { 
+                id: 'default', 
+                name: 'Стандартный', 
+                description: 'Базовый скин', 
+                price: 0, 
+                class: 'default-skin',
+                icon: 'fa-hand-pointer',
+                color1: '#ff9a9e',
+                color2: '#fad0c4',
+                owned: true,
+                selected: true
+            },
+            { 
+                id: 'golden', 
+                name: 'Золотой', 
+                description: 'Блестящий золотой скин', 
+                price: 5000, 
+                class: 'golden-skin',
+                icon: 'fa-crown',
+                color1: '#FFD700',
+                color2: '#FFA500',
+                owned: false,
+                selected: false
+            },
+            { 
+                id: 'space', 
+                name: 'Космический', 
+                description: 'Темно-фиолетовый космический скин', 
+                price: 10000, 
+                class: 'space-skin',
+                icon: 'fa-rocket',
+                color1: '#4A00E0',
+                color2: '#8E2DE2',
+                owned: false,
+                selected: false
+            },
+            { 
+                id: 'cyber', 
+                name: 'Киберпанк', 
+                description: 'Неоновый киберпанк скин', 
+                price: 20000, 
+                class: 'cyber-skin',
+                icon: 'fa-bolt',
+                color1: '#00F5FF',
+                color2: '#00D2FF',
+                owned: false,
+                selected: false
+            },
+            { 
+                id: 'nature', 
+                name: 'Природный', 
+                description: 'Зеленый природный скин', 
+                price: 30000, 
+                class: 'nature-skin',
+                icon: 'fa-leaf',
+                color1: '#00b09b',
+                color2: '#96c93d',
+                owned: false,
+                selected: false
+            },
+            { 
+                id: 'fire', 
+                name: 'Огненный', 
+                description: 'Горячий огненный скин', 
+                price: 50000, 
+                class: 'fire-skin',
+                icon: 'fa-fire',
+                color1: '#ff416c',
+                color2: '#ff4b2b',
+                owned: false,
+                selected: false
+            }
+        ];
+        
+        // Улучшения для каждого уровня (исправлен баланс)
+        const upgrades = {
+            level1: {
+                click: [
+                    { id: 1, name: "Усиленный палец", description: "Увеличивает силу клика на 1", cost: 10, power: 1, count: 0 },
+                    { id: 2, name: "Стальные мышцы", description: "Увеличивает силу клика на 2", cost: 50, power: 2, count: 0 },
+                    { id: 3, name: "Кибер-рука", description: "Увеличивает силу клика на 5", cost: 200, power: 5, count: 0 },
+                    { id: 4, name: "Энергетический удар", description: "Увеличивает силу клика на 10", cost: 1000, power: 10, count: 0 },
+                    { id: 5, name: "Космическая сила", description: "Увеличивает силу клика на 25", cost: 5000, power: 25, count: 0 }
+                ],
+                auto: [
+                    { id: 6, name: "Помощник-новичок", description: "Автоматически кликает 1 раз в секунду", cost: 50, power: 1, count: 0 },
+                    { id: 7, name: "Робот-кликер", description: "Автоматически кликает 2 раза в секунду", cost: 200, power: 2, count: 0 },
+                    { id: 8, name: "Кибер-помощник", description: "Автоматически кликает 5 раз в секунду", cost: 1000, power: 5, count: 0 },
+                    { id: 9, name: "Искусственный интеллект", description: "Автоматически кликает 10 раз в секунду", cost: 5000, power: 10, count: 0 },
+                    { id: 10, name: "Квантовый компьютер", description: "Автоматически кликает 20 раз в секунду", cost: 20000, power: 20, count: 0 }
+                ]
+            },
+            level2: {
+                click: [
+                    { id: 1, name: "Продвинутый палец", description: "Увеличивает силу клика на 2", cost: 100, power: 2, count: 0 },
+                    { id: 2, name: "Титановые мышцы", description: "Увеличивает силу клика на 5", cost: 500, power: 5, count: 0 },
+                    { id: 3, name: "НаноРука", description: "Увеличивает силу клика на 15", cost: 2000, power: 15, count: 0 },
+                    { id: 4, name: "Плазменный удар", description: "Увеличивает силу клика на 30", cost: 10000, power: 30, count: 0 },
+                    { id: 5, name: "Галактическая сила", description: "Увеличивает силу клика на 75", cost: 50000, power: 75, count: 0 }
+                ],
+                auto: [
+                    { id: 6, name: "Эксперт-помощник", description: "Автоматически кликает 5 раз в секунду", cost: 500, power: 5, count: 0 },
+                    { id: 7, name: "Робот-профи", description: "Автоматически кликает 10 раз в секунду", cost: 2000, power: 10, count: 0 },
+                    { id: 8, name: "Кибер-гений", description: "Автоматически кликает 25 раз в секунду", cost: 10000, power: 25, count: 0 },
+                    { id: 9, name: "Суперинтеллект", description: "Автоматически кликает 50 раз в секунду", cost: 50000, power: 50, count: 0 },
+                    { id: 10, name: "Квантовый суперкомпьютер", description: "Автоматически кликает 100 раз в секунду", cost: 120000, power: 100, count: 0 } // Исправлено с 200000 на 120000
+                ]
+            }
+        };
+        
+        // Мини-игры
+        const miniGames = [
+            { 
+                id: 'newYear', 
+                name: 'Новогодний подаркопад', 
+                description: 'Ловите падающие подарки до наступления Нового Года!', 
+                icon: 'fa-gift',
+                reward: 5000,
+                unlockRequirement: 1000, // Нужно иметь 1000 очков
+                active: true
+            },
+            { 
+                id: 'arcade', 
+                name: 'Кликер-аркада', 
+                description: 'Кликайте по появляющимся целям как можно быстрее!', 
+                icon: 'fa-crosshairs',
+                reward: 3000,
+                unlockRequirement: 500, // Нужно иметь 500 очков
+                active: true
+            },
+            { 
+                id: 'memory', 
+                name: 'Память кликера', 
+                description: 'Запомните последовательность и повторите её!', 
+                icon: 'fa-brain',
+                reward: 4000,
+                unlockRequirement: 2000, // Нужно иметь 2000 очков
+                active: true
+            }
+        ];
+        
+        // Достижения
+        const achievements = [
+            { id: 1, name: "Первый клик", description: "Сделайте свой первый клик", icon: "fa-mouse-pointer", unlocked: false },
+            { id: 2, name: "Начинающий кликер", description: "Наберите 1,000 очков", icon: "fa-star", unlocked: false },
+            { id: 3, name: "Опытный кликер", description: "Наберите 10,000 очков", icon: "fa-medal", unlocked: false },
+            { id: 4, name: "Мастер кликов", description: "Наберите 50,000 очков", icon: "fa-crown", unlocked: false },
+            { id: 5, name: "Первый уровень", description: "Завершите первый уровень", icon: "fa-flag", unlocked: false },
+            { id: 6, name: "Второй уровень", description: "Откройте второй уровень", icon: "fa-rocket", unlocked: false },
+            { id: 7, name: "Чемпион кликера", description: "Наберите 130,000 очков", icon: "fa-trophy", unlocked: false },
+            { id: 8, name: "Ветеран улучшений", description: "Купите 10 улучшений", icon: "fa-box", unlocked: false },
+            { id: 9, name: "Автоматизатор", description: "Активируйте автокликер", icon: "fa-robot", unlocked: false },
+            { id: 10, name: "Коллекционер", description: "Купите первый скин", icon: "fa-palette", unlocked: false },
+            { id: 11, name: "Игроман", description: "Сыграйте в 3 мини-игры", icon: "fa-gamepad", unlocked: false },
+            { id: 12, name: "Новогоднее настроение", description: "Выиграйте новогоднюю мини-игру", icon: "fa-gift", unlocked: false }
+        ];
+        
+        // DOM элементы
+        const scoreElement = document.getElementById('score');
+        const totalScoreElement = document.getElementById('total-score');
+        const clickerButton = document.getElementById('clicker');
+        const clickerSection = document.getElementById('clickerSection');
+        const clickPowerElement = document.getElementById('click-power');
+        const clicksPerSecondElement = document.getElementById('clicks-per-second');
+        const totalClicksElement = document.getElementById('total-clicks');
+        const totalUpgradesElement = document.getElementById('total-upgrades');
+        const clickUpgradesContainer = document.getElementById('click-upgrades');
+        const autoUpgradesContainer = document.getElementById('auto-upgrades');
+        const autoClickersContainer = document.getElementById('auto-clickers');
+        const levelUpModal = document.getElementById('levelUpModal');
+        const winModal = document.getElementById('winModal');
+        const adminModal = document.getElementById('adminModal');
+        const notificationModal = document.getElementById('notificationModal');
+        const miniGameRewardModal = document.getElementById('miniGameRewardModal');
+        const currentLevelElement = document.getElementById('currentLevel');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const levelIndicator = document.getElementById('levelIndicator');
+        const levelGoalElement = document.getElementById('levelGoal');
+        const levelProgress = document.getElementById('levelProgress');
+        const upgradeLevelElement = document.getElementById('upgradeLevel');
+        const playTimeElement = document.getElementById('play-time');
+        const achievementsGrid = document.getElementById('achievementsGrid');
+        const skinsGrid = document.getElementById('skinsGrid');
+        const miniGamesGrid = document.getElementById('miniGamesGrid');
+        const activeGameContainer = document.getElementById('activeGameContainer');
+        const notificationList = document.getElementById('notificationList');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const newsBadge = document.getElementById('newsBadge');
+        const rewardMessage = document.getElementById('rewardMessage');
+        const rewardAmount = document.getElementById('rewardAmount');
+        const celebration = document.getElementById('celebration');
+        
+        // Аудио элементы
+        const clickSound = document.getElementById('clickSound');
+        const buySound = document.getElementById('buySound');
+        const levelUpSound = document.getElementById('levelUpSound');
+        const gameSound = document.getElementById('gameSound');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        
+        // Воспроизведение звука
+        function playSound(sound) {
+            if (!soundEnabled) return;
+            
+            try {
+                sound.currentTime = 0;
+                sound.play().catch(e => {
+                    console.log("Не удалось воспроизвести звук:", e);
+                    // Если звук не воспроизводится, пытаемся включить его через пользовательское взаимодействие
+                    if (e.name === 'NotAllowedError') {
+                        // Запоминаем, что звук заблокирован
+                        soundEnabled = false;
+                        soundBtn.classList.remove('active');
+                        showNotification("Звук заблокирован браузером. Включите звук в настройках.");
+                    }
+                });
+            } catch (e) {
+                console.log("Ошибка воспроизведения звука:", e);
+            }
+        }
+        
+        // Включение/выключение музыки
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            
+            if (musicEnabled) {
+                musicBtn.classList.add('active');
+                backgroundMusic.volume = 0.3;
+                backgroundMusic.play().catch(e => {
+                    console.log("Не удалось воспроизвести музыку:", e);
+                    musicEnabled = false;
+                    musicBtn.classList.remove('active');
+                    if (e.name === 'NotAllowedError') {
+                        showNotification("Автовоспроизведение музыки заблокировано. Нажмите на кнопку музыки для включения.");
+                    }
+                });
+            } else {
+                musicBtn.classList.remove('active');
+                backgroundMusic.pause();
+            }
+            
+            saveGame();
+        }
+        
+        // Включение/выключение звуков
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            
+            if (soundEnabled) {
+                soundBtn.classList.add('active');
+                // Проиграем тестовый звук
+                playSound(clickSound);
+            } else {
+                soundBtn.classList.remove('active');
+            }
+            
+            saveGame();
+        }
+        
+        // Инициализация игры
+        function initGame() {
+            // Загрузка сохраненной игры
+            loadGame();
+            
+            // Инициализация улучшений
+            initUpgrades();
+            
+            // Инициализация достижений
+            initAchievements();
+            
+            // Инициализация скинов
+            initSkins();
+            
+            // Инициализация мини-игр
+            initMiniGames();
+            
+            // Инициализация уведомлений
+            initNotifications();
+            
+            // Обработчик клика по кнопке
+            clickerButton.addEventListener('click', handleClick);
+            
+            // Обработчики покупки улучшений
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('buy-btn')) {
+                    const type = e.target.getAttribute('data-type');
+                    const id = parseInt(e.target.getAttribute('data-id'));
+                    buyUpgrade(type, id);
+                }
+            });
+            
+            // Автоклик (каждую секунду)
+            setInterval(autoClick, 1000);
+            
+            // Таймер игры
+            setInterval(() => {
+                if (!gameCompleted) {
+                    playTime++;
+                    updatePlayTime();
+                }
+            }, 1000);
+            
+            // Автосохранение (каждые 30 секунд)
+            setInterval(saveGame, 30000);
+            
+            // Обработчики модальных окон
+            document.getElementById('continueBtn').addEventListener('click', () => {
+                levelUpModal.style.display = 'none';
+                startLevel2();
+            });
+            
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                winModal.style.display = 'none';
+                resetGame();
+            });
+            
+            document.getElementById('closeRewardBtn').addEventListener('click', () => {
+                miniGameRewardModal.style.display = 'none';
+                // Возвращаемся к выбору мини-игр
+                activeGameContainer.classList.remove('active');
+                activeGameContainer.innerHTML = '';
+                miniGameActive = false;
+                activeMiniGame = null;
+            });
+            
+            // Обработчики панели администратора
+            document.getElementById('adminBtn').addEventListener('click', () => {
+                adminModal.style.display = 'flex';
+            });
+            
+            document.getElementById('closeAdminBtn').addEventListener('click', () => {
+                adminModal.style.display = 'none';
+            });
+            
+            document.getElementById('completeLevel1Btn').addEventListener('click', () => {
+                if (currentLevel === 1) {
+                    levelScore = 75000;
+                    score = 75000;
+                    updateScore();
+                    checkLevelUp();
+                    adminModal.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('completeLevel2Btn').addEventListener('click', () => {
+                if (currentLevel === 2) {
+                    levelScore = 130000;
+                    score = 130000;
+                    updateScore();
+                    checkLevelUp();
+                    adminModal.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('resetGameBtn').addEventListener('click', () => {
+                if (confirm("Вы уверены, что хотите сбросить всю игру?")) {
+                    resetGame();
+                    adminModal.style.display = 'none';
+                }
+            });
+            
+            // Обработчики звука
+            musicBtn.addEventListener('click', toggleMusic);
+            soundBtn.addEventListener('click', toggleSound);
+            
+            // Обработчики уведомлений
+            document.getElementById('notificationBtn').addEventListener('click', () => {
+                showNotifications();
+            });
+            
+            document.getElementById('closeNotificationBtn').addEventListener('click', () => {
+                notificationModal.style.display = 'none';
+                updateNotificationBadge();
+            });
+            
+            // Обработчики вкладок
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Обработчики быстрых кнопок
+            document.getElementById('saveBtn').addEventListener('click', () => {
+                saveGame();
+                showNotification("Игра сохранена!");
+            });
+            
+            document.getElementById('exportBtn').addEventListener('click', exportGame);
+            document.getElementById('importBtn').addEventListener('click', importGame);
+            
+            // Обновляем интерфейс
+            updateLevelDisplay();
+            updateUpgradeButtons();
+            updateStats();
+            updateNotificationBadge();
+            
+            // Установка начального состояния кнопок звука
+            if (musicEnabled) {
+                musicBtn.classList.add('active');
+                backgroundMusic.volume = 0.3;
+                // Попытка воспроизведения музыки
+                setTimeout(() => {
+                    if (musicEnabled) {
+                        backgroundMusic.play().catch(e => {
+                            console.log("Автовоспроизведение музыки заблокировано:", e);
+                            musicEnabled = false;
+                            musicBtn.classList.remove('active');
+                        });
+                    }
+                }, 1000);
+            } else {
+                musicBtn.classList.remove('active');
+            }
+            
+            if (soundEnabled) {
+                soundBtn.classList.add('active');
+            } else {
+                soundBtn.classList.remove('active');
+            }
+            
+            // Показываем приветственное сообщение
+            setTimeout(() => {
+                if (score === 0 && totalClicks === 0) {
+                    showNotification("Добро пожаловать в обновление 1.3! Проверьте новые мини-игры и раздел новостей!");
+                }
+            }, 1000);
+        }
+        
+        // Переключение вкладок
+        function switchTab(tabId) {
+            // Убираем активный класс со всех вкладок и контента
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Добавляем активный класс выбранной вкладке и контенту
+            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(`${tabId}Tab`).classList.add('active');
+            
+            // Если переключаемся на новости, отмечаем их как прочитанные
+            if (tabId === 'news') {
+                markNewsAsRead();
+            }
+        }
+        
+        // Инициализация улучшений
+        function initUpgrades() {
+            clickUpgradesContainer.innerHTML = '';
+            autoUpgradesContainer.innerHTML = '';
+            
+            const currentUpgrades = currentLevel === 1 ? upgrades.level1 : upgrades.level2;
+            
+            // Улучшения клика
+            currentUpgrades.click.forEach(upgrade => {
+                const upgradeElement = document.createElement('div');
+                upgradeElement.className = 'upgrade';
+                upgradeElement.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">${upgrade.name}</div>
+                        <div class="upgrade-description">${upgrade.description}</div>
+                    </div>
+                    <div>
+                        <span class="upgrade-cost">${formatNumber(upgrade.cost)}</span>
+                        <span class="upgrade-count">${upgrade.count}</span>
+                        <button class="buy-btn" data-type="click" data-id="${upgrade.id}" disabled>
+                            Купить
+                        </button>
+                    </div>
+                `;
+                clickUpgradesContainer.appendChild(upgradeElement);
+            });
+            
+            // Автокликеры
+            currentUpgrades.auto.forEach(upgrade => {
+                const upgradeElement = document.createElement('div');
+                upgradeElement.className = 'upgrade';
+                upgradeElement.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">${upgrade.name}</div>
+                        <div class="upgrade-description">${upgrade.description}</div>
+                    </div>
+                    <div>
+                        <span class="upgrade-cost">${formatNumber(upgrade.cost)}</span>
+                        <span class="upgrade-count">${upgrade.count}</span>
+                        <button class="buy-btn" data-type="auto" data-id="${upgrade.id}" disabled>
+                            Купить
+                        </button>
+                    </div>
+                `;
+                autoUpgradesContainer.appendChild(upgradeElement);
+            });
+            
+            updateUpgradeButtons();
+        }
+        
+        // Инициализация достижений
+        function initAchievements() {
+            achievementsGrid.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const achievementElement = document.createElement('div');
+                achievementElement.className = `achievement ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+                achievementElement.innerHTML = `
+                    <div class="achievement-icon">
+                        <i class="fas ${achievement.icon}"></i>
+                    </div>
+                    <div class="achievement-info">
+                        <h4>${achievement.name}</h4>
+                        <p>${achievement.description}</p>
+                    </div>
+                `;
+                achievementsGrid.appendChild(achievementElement);
+            });
+        }
+        
+        // Инициализация скинов
+        function initSkins() {
+            skinsGrid.innerHTML = '';
+            
+            skins.forEach(skin => {
+                const skinElement = document.createElement('div');
+                skinElement.className = `skin-item ${skin.owned ? '' : 'locked'} ${skin.selected ? 'selected' : ''}`;
+                skinElement.setAttribute('data-skin-id', skin.id);
+                
+                skinElement.innerHTML = `
+                    <div class="skin-preview" style="background: linear-gradient(145deg, ${skin.color1}, ${skin.color2});">
+                        <i class="fas ${skin.icon}"></i>
+                    </div>
+                    <div class="skin-name">${skin.name}</div>
+                    <div class="skin-price">${skin.price === 0 ? 'Бесплатно' : formatNumber(skin.price) + ' очков'}</div>
+                    ${skin.owned ? 
+                        `<div class="skin-owned-badge">${skin.selected ? 'Выбрано' : 'Куплено'}</div>` : 
+                        `<button class="skin-buy-btn" data-skin-id="${skin.id}" ${totalScore >= skin.price ? '' : 'disabled'}>Купить</button>`
+                    }
+                `;
+                
+                skinsGrid.appendChild(skinElement);
+                
+                // Обработчик покупки/выбора скина
+                if (skin.owned) {
+                    skinElement.addEventListener('click', () => selectSkin(skin.id));
+                }
+            });
+            
+            // Обработчики покупки скинов
+            document.querySelectorAll('.skin-buy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const skinId = btn.getAttribute('data-skin-id');
+                    buySkin(skinId);
+                });
+            });
+        }
+        
+        // Инициализация мини-игр
+        function initMiniGames() {
+            miniGamesGrid.innerHTML = '';
+            
+            miniGames.forEach(game => {
+                const gameElement = document.createElement('div');
+                const unlocked = totalScore >= game.unlockRequirement;
+                gameElement.className = `mini-game-card ${unlocked ? '' : 'locked'}`;
+                gameElement.setAttribute('data-game-id', game.id);
+                
+                gameElement.innerHTML = `
+                    <div class="mini-game-icon">
+                        <i class="fas ${game.icon}"></i>
+                    </div>
+                    <div class="mini-game-name">${game.name}</div>
+                    <div class="mini-game-description">${game.description}</div>
+                    <div class="mini-game-reward">Награда: ${formatNumber(game.reward)} очков</div>
+                    ${unlocked ? 
+                        `<div class="mini-game-unlock">Доступно</div>` : 
+                        `<div class="mini-game-unlock">Требуется: ${formatNumber(game.unlockRequirement)} очков</div>`
+                    }
+                `;
+                
+                if (unlocked) {
+                    gameElement.addEventListener('click', () => startMiniGame(game.id));
+                }
+                
+                miniGamesGrid.appendChild(gameElement);
+            });
+        }
+        
+        // Инициализация уведомлений
+        function initNotifications() {
+            updateNotificationBadge();
+        }
+        
+        // Показать уведомления
+        function showNotifications() {
+            notificationList.innerHTML = '';
+            
+            // Сортируем уведомления по дате (новые сначала)
+            const sortedNotifications = [...notifications].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedNotifications.forEach(notification => {
+                const notificationElement = document.createElement('div');
+                notificationElement.className = 'news-article';
+                notificationElement.style.marginBottom = '15px';
+                notificationElement.innerHTML = `
+                    <h4 class="news-article-title" style="font-size: 1.2rem;">
+                        <i class="fas fa-bell" style="color: ${notification.read ? '#a0a0c0' : '#4dffea'};"></i> 
+                        ${notification.title}
+                    </h4>
+                    <span class="news-article-date">${formatDate(notification.date)}</span>
+                    <div class="news-article-content">${notification.message}</div>
+                `;
+                
+                notificationList.appendChild(notificationElement);
+                
+                // Отмечаем как прочитанное
+                if (!notification.read) {
+                    notification.read = true;
+                }
+            });
+            
+            notificationModal.style.display = 'flex';
+            updateNotificationBadge();
+        }
+        
+        // Покупка скина
+        function buySkin(skinId) {
+            const skin = skins.find(s => s.id === skinId);
+            if (!skin || skin.owned || totalScore < skin.price) return;
+            
+            // Списание очков
+            totalScore -= skin.price;
+            skin.owned = true;
+            
+            // Воспроизведение звука покупки
+            playSound(buySound);
+            
+            // Обновление интерфейса
+            updateScore();
+            initSkins();
+            selectSkin(skinId);
+            
+            // Разблокировка достижения
+            unlockAchievement(10); // Коллекционер
+            
+            // Сохранение
+            saveGame();
+        }
+        
+        // Выбор скина
+        function selectSkin(skinId) {
+            const skin = skins.find(s => s.id === skinId);
+            if (!skin || !skin.owned) return;
+            
+            // Снимаем выбор со всех скинов
+            skins.forEach(s => s.selected = false);
+            
+            // Выбираем новый скин
+            skin.selected = true;
+            currentSkin = skinId;
+            
+            // Применяем скин к кнопке
+            clickerButton.className = 'clicker-btn';
+            clickerButton.classList.add(skin.class);
+            
+            // Обновляем иконку
+            const icon = clickerButton.querySelector('i');
+            icon.className = `fas ${skin.icon}`;
+            
+            // Обновляем интерфейс скинов
+            initSkins();
+            
+            // Сохранение
+            saveGame();
+        }
+        
+        // Обновление кнопок покупки улучшений
+        function updateUpgradeButtons() {
+            const currentUpgrades = currentLevel === 1 ? upgrades.level1 : upgrades.level2;
+            
+            // Улучшения клика
+            currentUpgrades.click.forEach(upgrade => {
+                const button = document.querySelector(`.buy-btn[data-type="click"][data-id="${upgrade.id}"]`);
+                if (button) {
+                    button.disabled = score < upgrade.cost;
+                    button.textContent = upgrade.count === 0 ? 'Купить' : 'Улучшить';
+                    
+                    // Обновляем счетчик
+                    const countElement = button.previousElementSibling;
+                    if (countElement && countElement.classList.contains('upgrade-count')) {
+                        countElement.textContent = upgrade.count;
+                    }
+                    
+                    // Обновляем стоимость
+                    const costElement = countElement.previousElementSibling;
+                    if (costElement && costElement.classList.contains('upgrade-cost')) {
+                        costElement.textContent = formatNumber(upgrade.cost);
+                    }
+                }
+            });
+            
+            // Автокликеры
+            currentUpgrades.auto.forEach(upgrade => {
+                const button = document.querySelector(`.buy-btn[data-type="auto"][data-id="${upgrade.id}"]`);
+                if (button) {
+                    button.disabled = score < upgrade.cost;
+                    button.textContent = upgrade.count === 0 ? 'Купить' : 'Ещё';
+                    
+                    // Обновляем счетчик
+                    const countElement = button.previousElementSibling;
+                    if (countElement && countElement.classList.contains('upgrade-count')) {
+                        countElement.textContent = upgrade.count;
+                    }
+                    
+                    // Обновляем стоимость
+                    const costElement = countElement.previousElementSibling;
+                    if (costElement && costElement.classList.contains('upgrade-cost')) {
+                        costElement.textContent = formatNumber(upgrade.cost);
+                    }
+                }
+            });
+            
+            // Обновляем отображение активных автокликеров
+            updateAutoClickersDisplay();
+        }
+        
+        // Обновление отображения активных автокликеров
+        function updateAutoClickersDisplay() {
+            autoClickersContainer.innerHTML = '';
+            let hasAutoClickers = false;
+            
+            const currentUpgrades = currentLevel === 1 ? upgrades.level1 : upgrades.level2;
+            
+            currentUpgrades.auto.forEach(upgrade => {
+                if (upgrade.count > 0) {
+                    hasAutoClickers = true;
+                    const autoClickerElement = document.createElement('div');
+                    autoClickerElement.className = 'auto-clicker';
+                    autoClickerElement.innerHTML = `
+                        <i class="fas fa-robot"></i>
+                        <span>${upgrade.name}:</span>
+                        <span>${upgrade.count} × ${upgrade.power}/сек</span>
+                    `;
+                    autoClickersContainer.appendChild(autoClickerElement);
+                }
+            });
+            
+            if (!hasAutoClickers) {
+                autoClickersContainer.innerHTML = '<p style="color: #a0a0c0; text-align: center; width: 100%;">Купите автокликеры для автоматического заработка!</p>';
+            }
+        }
+        
+        // Покупка улучшения
+        function buyUpgrade(type, id) {
+            const currentUpgrades = currentLevel === 1 ? upgrades.level1 : upgrades.level2;
+            const upgradeList = type === 'click' ? currentUpgrades.click : currentUpgrades.auto;
+            const upgrade = upgradeList.find(u => u.id === id);
+            
+            if (!upgrade || score < upgrade.cost) return;
+            
+            // Списание стоимости
+            score -= upgrade.cost;
+            updateScore();
+            
+            // Применение улучшения
+            upgrade.count++;
+            totalUpgrades++;
+            
+            if (type === 'click') {
+                clickPower += upgrade.power;
+                clickPowerElement.textContent = clickPower;
+            } else {
+                // Автокликер
+                clicksPerSecond += upgrade.power;
+                clicksPerSecondElement.textContent = clicksPerSecond;
+            }
+            
+            // Увеличение стоимости улучшения (на 20%)
+            upgrade.cost = Math.floor(upgrade.cost * 1.2);
+            
+            // Воспроизведение звука покупки
+            playSound(buySound);
+            
+            // Обновление интерфейса
+            updateUpgradeButtons();
+            updateStats();
+            
+            // Проверка достижений
+            checkAchievements();
+            
+            // Визуальный эффект покупки
+            const button = document.querySelector(`.buy-btn[data-type="${type}"][data-id="${id}"]`);
+            if (button) {
+                button.style.background = 'linear-gradient(to right, #ff9a9e, #fad0c4)';
+                setTimeout(() => {
+                    button.style.background = 'linear-gradient(to right, #4dffea, #2acfde)';
+                }, 300);
+            }
+        }
+        
+        // Обработчик клика по кнопке
+        function handleClick() {
+            if (gameCompleted || miniGameActive) return;
+            
+            score += clickPower;
+            levelScore += clickPower;
+            totalScore += clickPower;
+            totalClicks++;
+            
+            // Воспроизведение звука клика
+            playSound(clickSound);
+            
+            updateScore();
+            updateStats();
+            createClickEffect();
+            
+            // Проверка достижений
+            checkAchievements();
+            
+            // Проверка перехода на новый уровень
+            checkLevelUp();
+            
+            // Анимация кнопки
+            clickerButton.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                clickerButton.style.transform = 'scale(1)';
+            }, 100);
+        }
+        
+        // Создание эффекта клика
+        function createClickEffect() {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            
+            // Позиция эффекта
+            const x = Math.random() * 150 - 75;
+            const y = Math.random() * 150 - 75;
+            effect.style.left = `calc(50% + ${x}px)`;
+            effect.style.top = `calc(50% + ${y}px)`;
+            
+            // Текст эффекта
+            effect.textContent = `+${clickPower}`;
+            
+            // Цвет в зависимости от скина
+            const skin = skins.find(s => s.id === currentSkin);
+            effect.style.color = skin ? skin.color1 : '#ff9a9e';
+            
+            effect.style.fontWeight = 'bold';
+            effect.style.display = 'flex';
+            effect.style.justifyContent = 'center';
+            effect.style.alignItems = 'center';
+            effect.style.fontSize = '1.2rem';
+            
+            clickerButton.appendChild(effect);
+            
+            // Удаление эффекта после анимации
+            setTimeout(() => {
+                effect.remove();
+            }, 1000);
+        }
+        
+        // Проверка перехода на новый уровень
+        function checkLevelUp() {
+            if (gameCompleted) return;
+            
+            // Прогресс уровня
+            const progressPercent = Math.min(100, (levelScore / levelGoal) * 100);
+            levelProgress.style.width = `${progressPercent}%`;
+            
+            // Проверка завершения уровня 1
+            if (currentLevel === 1 && levelScore >= 75000) { // Изменено с 50000 на 75000
+                playSound(levelUpSound);
+                levelUpModal.style.display = 'flex';
+                triggerCelebration();
+                unlockAchievement(5); // Первый уровень
+            }
+            
+            // Проверка завершения уровня 2
+            if (currentLevel === 2 && levelScore >= 130000) { // Изменено с 100000 на 130000
+                playSound(levelUpSound);
+                gameCompleted = true;
+                winModal.style.display = 'flex';
+                triggerCelebration();
+                unlockAchievement(7); // Чемпион кликера
+            }
+        }
+        
+        // Начало второго уровня
+        function startLevel2() {
+            currentLevel = 2;
+            levelGoal = 130000; // Изменено с 100000 на 130000
+            levelScore = 0;
+            score = 0;
+            clickPower = 1;
+            clicksPerSecond = 0;
+            
+            // Сброс улучшений для уровня 2
+            upgrades.level2.click.forEach(upgrade => {
+                upgrade.count = 0;
+                // Восстанавливаем базовую стоимость
+                switch(upgrade.id) {
+                    case 1: upgrade.cost = 100; break;
+                    case 2: upgrade.cost = 500; break;
+                    case 3: upgrade.cost = 2000; break;
+                    case 4: upgrade.cost = 10000; break;
+                    case 5: upgrade.cost = 50000; break;
+                }
+            });
+            
+            upgrades.level2.auto.forEach(upgrade => {
+                upgrade.count = 0;
+                // Восстанавливаем базовую стоимость
+                switch(upgrade.id) {
+                    case 6: upgrade.cost = 500; break;
+                    case 7: upgrade.cost = 2000; break;
+                    case 8: upgrade.cost = 10000; break;
+                    case 9: upgrade.cost = 50000; break;
+                    case 10: upgrade.cost = 120000; break; // Исправлено с 200000 на 120000
+                }
+            });
+            
+            // Обновление интерфейса
+            updateLevelDisplay();
+            initUpgrades();
+            updateScore();
+            clickPowerElement.textContent = clickPower;
+            clicksPerSecondElement.textContent = clicksPerSecond;
+            
+            // Разблокировка достижения
+            unlockAchievement(6); // Второй уровень
+            
+            // Визуальное обновление
+            clickerSection.classList.add('level2');
+            clickerButton.classList.add('level2');
+            
+            // Обновление мини-игр (переинициализация для отображения новых требований)
+            initMiniGames();
+            
+            // Показ уведомления
+            showNotification("Вы перешли на второй уровень! Новые улучшения и вызовы ждут вас!");
+        }
+        
+        // Обновление отображения уровня
+        function updateLevelDisplay() {
+            currentLevelElement.textContent = currentLevel;
+            levelDisplay.textContent = currentLevel;
+            levelIndicator.textContent = currentLevel;
+            levelGoalElement.textContent = formatNumber(levelGoal);
+            upgradeLevelElement.textContent = currentLevel;
+        }
+        
+        // Обновление счета
+        function updateScore() {
+            scoreElement.textContent = formatNumber(score);
+            totalScoreElement.textContent = formatNumber(totalScore);
+            updateUpgradeButtons();
+            
+            // Обновляем доступность мини-игр
+            initMiniGames();
+        }
+        
+        // Обновление статистики
+        function updateStats() {
+            totalClicksElement.textContent = totalClicks;
+            totalUpgradesElement.textContent = totalUpgrades;
+            clicksPerSecondElement.textContent = clicksPerSecond;
+        }
+        
+        // Обновление времени игры
+        function updatePlayTime() {
+            const minutes = Math.floor(playTime / 60);
+            const seconds = playTime % 60;
+            playTimeElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Обновление бейджа уведомлений
+        function updateNotificationBadge() {
+            const unreadNotifications = notifications.filter(n => !n.read).length;
+            const unreadNews = 1; // Всегда показываем, что есть новое обновление
+            
+            if (unreadNotifications > 0) {
+                notificationBadge.textContent = unreadNotifications;
+                notificationBadge.style.display = 'flex';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
+            
+            if (unreadNews > 0) {
+                newsBadge.textContent = unreadNews;
+                newsBadge.style.display = 'flex';
+            } else {
+                newsBadge.style.display = 'none';
+            }
+        }
+        
+        // Отметить новости как прочитанные
+        function markNewsAsRead() {
+            newsBadge.style.display = 'none';
+        }
+        
+        // Форматирование числа
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(2) + 'M';
+            }
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return Math.floor(num);
+        }
+        
+        // Форматирование даты
+        function formatDate(date) {
+            const d = new Date(date);
+            return d.toLocaleDateString('ru-RU', { 
+                day: 'numeric', 
+                month: 'long', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // Автоматическое начисление очков от автокликеров
+        function autoClick() {
+            if (clicksPerSecond > 0 && !gameCompleted && !miniGameActive) {
+                score += clicksPerSecond;
+                levelScore += clicksPerSecond;
+                totalScore += clicksPerSecond;
+                updateScore();
+                checkLevelUp();
+            }
+        }
+        
+        // Проверка достижений
+        function checkAchievements() {
+            // Первый клик
+            if (totalClicks >= 1) {
+                unlockAchievement(1);
+            }
+            
+            // Начинающий кликер
+            if (totalScore >= 1000) {
+                unlockAchievement(2);
+            }
+            
+            // Опытный кликер
+            if (totalScore >= 10000) {
+                unlockAchievement(3);
+            }
+            
+            // Мастер кликов
+            if (totalScore >= 50000) {
+                unlockAchievement(4);
+            }
+            
+            // Ветеран улучшений
+            if (totalUpgrades >= 10) {
+                unlockAchievement(8);
+            }
+            
+            // Автоматизатор
+            if (clicksPerSecond > 0) {
+                unlockAchievement(9);
+            }
+            
+            // Игроман
+            if (miniGamesPlayed >= 3) {
+                unlockAchievement(11);
+            }
+        }
+        
+        // Разблокировка достижения
+        function unlockAchievement(id) {
+            const achievement = achievements.find(a => a.id === id);
+            if (achievement && !achievement.unlocked) {
+                achievement.unlocked = true;
+                
+                // Обновление интерфейса
+                const achievementElements = document.querySelectorAll('.achievement');
+                achievementElements.forEach((element, index) => {
+                    if (index === id - 1) {
+                        element.classList.remove('locked');
+                        element.classList.add('unlocked');
+                        
+                        // Анимация
+                        element.style.transform = 'scale(1.1)';
+                        setTimeout(() => {
+                            element.style.transform = 'scale(1)';
+                        }, 300);
+                    }
+                });
+                
+                // Уведомление
+                if (id > 1) { // Не показываем для первого клика
+                    showNotification(`Достижение разблокировано: ${achievement.name}`);
+                }
+            }
+        }
+        
+        // Показать уведомление
+        function showNotification(message) {
+            // Добавляем уведомление в список
+            const newNotification = {
+                id: notifications.length + 1,
+                title: "Уведомление",
+                message: message,
+                read: false,
+                date: new Date()
+            };
+            
+            notifications.unshift(newNotification);
+            updateNotificationBadge();
+            
+            // Показываем всплывающее уведомление
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.left = '50%';
+            notification.style.transform = 'translateX(-50%)';
+            notification.style.background = 'linear-gradient(145deg, #4dffea, #2acfde)';
+            notification.style.color = '#16213e';
+            notification.style.padding = '15px 25px';
+            notification.style.borderRadius = '50px';
+            notification.style.fontWeight = 'bold';
+            notification.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.3)';
+            notification.style.zIndex = '10000';
+            notification.style.animation = 'slideIn 0.5s ease';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.5s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+            
+            // Добавляем стили для анимации
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { top: -100px; opacity: 0; }
+                    to { top: 20px; opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { top: 20px; opacity: 1; }
+                    to { top: -100px; opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Запуск праздничной анимации
+        function triggerCelebration() {
+            celebration.style.display = 'block';
+            celebration.innerHTML = '';
+            
+            // Создаем конфетти
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                confetti.style.animationDelay = `${Math.random() * 3}s`;
+                confetti.style.width = `${Math.random() * 10 + 5}px`;
+                confetti.style.height = `${Math.random() * 10 + 10}px`;
+                celebration.appendChild(confetti);
+            }
+            
+            // Скрываем через 5 секунд
+            setTimeout(() => {
+                celebration.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Запуск мини-игры
+        function startMiniGame(gameId) {
+            const game = miniGames.find(g => g.id === gameId);
+            if (!game || miniGameActive) return;
+            
+            activeMiniGame = gameId;
+            miniGameActive = true;
+            
+            // Переключаемся на вкладку мини-игр
+            switchTab('miniGames');
+            
+            // Очищаем контейнер и показываем его
+            activeGameContainer.innerHTML = '';
+            activeGameContainer.classList.add('active');
+            
+            // Запускаем выбранную мини-игру
+            switch(gameId) {
+                case 'newYear':
+                    startNewYearGame();
+                    break;
+                case 'arcade':
+                    startArcadeGame();
+                    break;
+                case 'memory':
+                    startMemoryGame();
+                    break;
+            }
+        }
+        
+        // Новогодняя мини-игра
+        function startNewYearGame() {
+            const game = miniGames.find(g => g.id === 'newYear');
+            
+            activeGameContainer.innerHTML = `
+                <h2 class="game-title"><i class="fas fa-gift"></i> ${game.name}</h2>
+                <div class="game-instructions">
+                    Ловите падающие подарки до наступления Нового Года!<br>
+                    У вас есть 30 секунд, чтобы поймать как можно больше подарков.<br>
+                    Каждый подарок даёт 100 очков.
+                </div>
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameTime">30</div>
+                        <div class="game-stat-label">Секунд осталось</div>
+                    </div>
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameScore">0</div>
+                        <div class="game-stat-label">Поймано подарков</div>
+                    </div>
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameTotal">0</div>
+                        <div class="game-stat-label">Очков заработано</div>
+                    </div>
+                </div>
+                <div class="game-area-specific" id="gameArea" style="height: 400px; overflow: hidden; position: relative;">
+                    <!-- Подарки будут появляться здесь -->
+                </div>
+                <button class="game-button" id="startGameBtn">Начать игру</button>
+                <button class="game-button" id="exitGameBtn" style="background: linear-gradient(to right, #ff9a9e, #fad0c4);">Выйти</button>
+            `;
+            
+            document.getElementById('startGameBtn').addEventListener('click', startNewYearGameplay);
+            document.getElementById('exitGameBtn').addEventListener('click', exitMiniGame);
+        }
+        
+        // Геймплей новогодней игры
+        function startNewYearGameplay() {
+            const gameArea = document.getElementById('gameArea');
+            const startBtn = document.getElementById('startGameBtn');
+            const exitBtn = document.getElementById('exitGameBtn');
+            
+            // Убираем кнопки
+            startBtn.style.display = 'none';
+            exitBtn.style.display = 'none';
+            
+            let timeLeft = 30;
+            let giftsCaught = 0;
+            let totalPoints = 0;
+            let gameInterval;
+            let giftInterval;
+            
+            // Создаем снежинки для фона
+            function createSnowflake() {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.style.width = `${Math.random() * 10 + 5}px`;
+                snowflake.style.height = snowflake.style.width;
+                snowflake.style.left = `${Math.random() * 100}%`;
+                snowflake.style.top = '-10px';
+                snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+                snowflake.style.animation = `fall ${Math.random() * 3 + 2}s linear infinite`;
+                
+                gameArea.appendChild(snowflake);
+                
+                // Удаляем снежинку после анимации
+                setTimeout(() => {
+                    if (snowflake.parentNode) {
+                        snowflake.remove();
+                    }
+                }, 5000);
+            }
+            
+            // Создаем падающий подарок
+            function createGift() {
+                if (!miniGameActive) return;
+                
+                const gift = document.createElement('div');
+                gift.className = 'gift';
+                gift.innerHTML = '<i class="fas fa-gift"></i>';
+                gift.style.left = `${Math.random() * 85}%`;
+                gift.style.top = '-60px';
+                
+                gift.addEventListener('click', function() {
+                    if (!this.classList.contains('gift-collected')) {
+                        this.classList.add('gift-collected');
+                        giftsCaught++;
+                        totalPoints += 100;
+                        
+                        // Обновляем статистику
+                        document.getElementById('gameScore').textContent = giftsCaught;
+                        document.getElementById('gameTotal').textContent = totalPoints;
+                        
+                        // Воспроизводим звук
+                        playSound(gameSound);
+                        
+                        // Удаляем подарок после анимации
+                        setTimeout(() => {
+                            if (this.parentNode) {
+                                this.remove();
+                            }
+                        }, 500);
+                    }
+                });
+                
+                gameArea.appendChild(gift);
+                
+                // Анимация падения
+                let position = -60;
+                const fallSpeed = Math.random() * 3 + 2;
+                const fallInterval = setInterval(() => {
+                    if (!miniGameActive || position > 400) {
+                        clearInterval(fallInterval);
+                        if (gift.parentNode) {
+                            gift.remove();
+                        }
+                        return;
+                    }
+                    
+                    position += fallSpeed;
+                    gift.style.top = `${position}px`;
+                }, 20);
+                
+                // Удаляем подарок, если он упал за пределы
+                setTimeout(() => {
+                    if (gift.parentNode && !gift.classList.contains('gift-collected')) {
+                        gift.remove();
+                    }
+                }, 5000);
+            }
+            
+            // Запускаем таймер игры
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('gameTime').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endNewYearGame(giftsCaught, totalPoints);
+                    clearInterval(gameInterval);
+                }
+            }, 1000);
+            
+            // Создаем снежинки
+            const snowInterval = setInterval(() => {
+                if (!miniGameActive) {
+                    clearInterval(snowInterval);
+                    return;
+                }
+                createSnowflake();
+            }, 300);
+            
+            // Создаем подарки
+            giftInterval = setInterval(() => {
+                if (!miniGameActive) {
+                    clearInterval(giftInterval);
+                    return;
+                }
+                createGift();
+            }, 800);
+            
+            // Функция завершения игры
+            function endNewYearGame(gifts, points) {
+                miniGameActive = false;
+                clearInterval(giftInterval);
+                clearInterval(snowInterval);
+                
+                // Показываем результат
+                const bonus = gifts >= 15 ? 2000 : 0; // Бонус за хороший результат
+                const totalReward = points + bonus;
+                
+                rewardMessage.innerHTML = `
+                    Вы поймали <strong>${gifts}</strong> подарков и заработали <strong>${points}</strong> очков!<br>
+                    ${bonus > 0 ? `<br>Бонус за отличный результат: <strong>${formatNumber(bonus)}</strong> очков!` : ''}
+                `;
+                rewardAmount.textContent = `+${formatNumber(totalReward)}`;
+                
+                // Начисляем награду
+                score += totalReward;
+                totalScore += totalReward;
+                levelScore += totalReward;
+                updateScore();
+                
+                // Увеличиваем счетчик сыгранных игр
+                miniGamesPlayed++;
+                
+                // Разблокируем достижение, если играем в новогоднюю игру
+                if (activeMiniGame === 'newYear' && gifts > 0) {
+                    unlockAchievement(12); // Новогоднее настроение
+                }
+                
+                // Проверяем достижения
+                checkAchievements();
+                
+                // Показываем модальное окно с наградой
+                setTimeout(() => {
+                    miniGameRewardModal.style.display = 'flex';
+                }, 1000);
+                
+                // Сохраняем игру
+                saveGame();
+            }
+            
+            // Останавливаем игру при выходе
+            document.getElementById('exitGameBtn').addEventListener('click', () => {
+                miniGameActive = false;
+                clearInterval(gameInterval);
+                clearInterval(giftInterval);
+                clearInterval(snowInterval);
+                exitMiniGame();
+            });
+        }
+        
+        // Аркадная мини-игра
+        function startArcadeGame() {
+            const game = miniGames.find(g => g.id === 'arcade');
+            
+            activeGameContainer.innerHTML = `
+                <h2 class="game-title"><i class="fas fa-crosshairs"></i> ${game.name}</h2>
+                <div class="game-instructions">
+                    Кликайте по появляющимся целям как можно быстрее!<br>
+                    У вас есть 20 секунд, чтобы попасть по максимальному количеству целей.<br>
+                    Каждая цель даёт 50 очков.
+                </div>
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameTime">20</div>
+                        <div class="game-stat-label">Секунд осталось</div>
+                    </div>
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameScore">0</div>
+                        <div class="game-stat-label">Попаданий</div>
+                    </div>
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameTotal">0</div>
+                        <div class="game-stat-label">Очков заработано</div>
+                    </div>
+                </div>
+                <div class="game-area-specific" id="gameArea" style="height: 400px; position: relative;">
+                    <!-- Цели будут появляться здесь -->
+                </div>
+                <button class="game-button" id="startGameBtn">Начать игру</button>
+                <button class="game-button" id="exitGameBtn" style="background: linear-gradient(to right, #ff9a9e, #fad0c4);">Выйти</button>
+            `;
+            
+            document.getElementById('startGameBtn').addEventListener('click', startArcadeGameplay);
+            document.getElementById('exitGameBtn').addEventListener('click', exitMiniGame);
+        }
+        
+        // Геймплей аркадной игры
+        function startArcadeGameplay() {
+            const gameArea = document.getElementById('gameArea');
+            const startBtn = document.getElementById('startGameBtn');
+            const exitBtn = document.getElementById('exitGameBtn');
+            
+            // Убираем кнопки
+            startBtn.style.display = 'none';
+            exitBtn.style.display = 'none';
+            
+            let timeLeft = 20;
+            let hits = 0;
+            let totalPoints = 0;
+            let gameInterval;
+            let targetInterval;
+            
+            // Создаем цель
+            function createTarget() {
+                if (!miniGameActive) return;
+                
+                const target = document.createElement('div');
+                target.className = 'target';
+                target.innerHTML = '<i class="fas fa-bullseye"></i>';
+                target.style.left = `${Math.random() * 85}%`;
+                target.style.top = `${Math.random() * 75}%`;
+                
+                target.addEventListener('click', function() {
+                    if (!this.classList.contains('target-hit')) {
+                        this.classList.add('target-hit');
+                        hits++;
+                        totalPoints += 50;
+                        
+                        // Обновляем статистику
+                        document.getElementById('gameScore').textContent = hits;
+                        document.getElementById('gameTotal').textContent = totalPoints;
+                        
+                        // Воспроизводим звук
+                        playSound(gameSound);
+                        
+                        // Удаляем цель после анимации
+                        setTimeout(() => {
+                            if (this.parentNode) {
+                                this.remove();
+                            }
+                        }, 500);
+                    }
+                });
+                
+                gameArea.appendChild(target);
+                
+                // Удаляем цель через 2 секунды, если по ней не попали
+                setTimeout(() => {
+                    if (target.parentNode && !target.classList.contains('target-hit')) {
+                        target.remove();
+                    }
+                }, 2000);
+            }
+            
+            // Запускаем таймер игры
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('gameTime').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endArcadeGame(hits, totalPoints);
+                    clearInterval(gameInterval);
+                }
+            }, 1000);
+            
+            // Создаем цели
+            targetInterval = setInterval(() => {
+                if (!miniGameActive) {
+                    clearInterval(targetInterval);
+                    return;
+                }
+                createTarget();
+            }, 600);
+            
+            // Функция завершения игры
+            function endArcadeGame(hits, points) {
+                miniGameActive = false;
+                clearInterval(targetInterval);
+                
+                // Показываем результат
+                const bonus = hits >= 20 ? 1000 : 0; // Бонус за хороший результат
+                const totalReward = points + bonus;
+                
+                rewardMessage.innerHTML = `
+                    Вы попали по <strong>${hits}</strong> целям и заработали <strong>${points}</strong> очков!<br>
+                    ${bonus > 0 ? `<br>Бонус за отличную реакцию: <strong>${formatNumber(bonus)}</strong> очков!` : ''}
+                `;
+                rewardAmount.textContent = `+${formatNumber(totalReward)}`;
+                
+                // Начисляем награду
+                score += totalReward;
+                totalScore += totalReward;
+                levelScore += totalReward;
+                updateScore();
+                
+                // Увеличиваем счетчик сыгранных игр
+                miniGamesPlayed++;
+                
+                // Проверяем достижения
+                checkAchievements();
+                
+                // Показываем модальное окно с наградой
+                setTimeout(() => {
+                    miniGameRewardModal.style.display = 'flex';
+                }, 1000);
+                
+                // Сохраняем игру
+                saveGame();
+            }
+            
+            // Останавливаем игру при выходе
+            document.getElementById('exitGameBtn').addEventListener('click', () => {
+                miniGameActive = false;
+                clearInterval(gameInterval);
+                clearInterval(targetInterval);
+                exitMiniGame();
+            });
+        }
+        
+        // Мини-игра на память
+        function startMemoryGame() {
+            const game = miniGames.find(g => g.id === 'memory');
+            
+            activeGameContainer.innerHTML = `
+                <h2 class="game-title"><i class="fas fa-brain"></i> ${game.name}</h2>
+                <div class="game-instructions">
+                    Запомните последовательность, которая будет показана, и повторите её!<br>
+                    С каждым раундом последовательность становится длиннее.<br>
+                    За каждый правильный раунд вы получаете 500 очков.
+                </div>
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameRound">1</div>
+                        <div class="game-stat-label">Текущий раунд</div>
+                    </div>
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameScore">0</div>
+                        <div class="game-stat-label">Пройдено раундов</div>
+                    </div>
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="gameTotal">0</div>
+                        <div class="game-stat-label">Очков заработано</div>
+                    </div>
+                </div>
+                <div class="game-area-specific">
+                    <div class="memory-grid" id="memoryGrid">
+                        <!-- Карточки памяти будут здесь -->
+                    </div>
+                </div>
+                <div id="gameMessage" style="margin: 20px 0; font-size: 1.2rem; color: #4dffea;"></div>
+                <button class="game-button" id="startGameBtn">Начать игру</button>
+                <button class="game-button" id="exitGameBtn" style="background: linear-gradient(to right, #ff9a9e, #fad0c4);">Выйти</button>
+            `;
+            
+            document.getElementById('startGameBtn').addEventListener('click', startMemoryGameplay);
+            document.getElementById('exitGameBtn').addEventListener('click', exitMiniGame);
+        }
+        
+        // Геймплей игры на память
+        function startMemoryGameplay() {
+            const startBtn = document.getElementById('startGameBtn');
+            const exitBtn = document.getElementById('exitGameBtn');
+            const memoryGrid = document.getElementById('memoryGrid');
+            const gameMessage = document.getElementById('gameMessage');
+            
+            // Убираем кнопки
+            startBtn.style.display = 'none';
+            exitBtn.style.display = 'none';
+            
+            // Создаем сетку карточек
+            memoryGrid.innerHTML = '';
+            const symbols = ['fa-star', 'fa-heart', 'fa-moon', 'fa-sun', 'fa-cloud', 'fa-bolt', 'fa-gem', 'fa-flag'];
+            const cards = [];
+            
+            for (let i = 0; i < 8; i++) {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.index = i;
+                card.dataset.symbol = symbols[i];
+                card.innerHTML = `<i class="fas fa-question"></i>`;
+                
+                card.addEventListener('click', () => handleCardClick(card));
+                memoryGrid.appendChild(card);
+                cards.push(card);
+            }
+            
+            let round = 1;
+            let score = 0;
+            let totalPoints = 0;
+            let sequence = [];
+            let playerSequence = [];
+            let showingSequence = false;
+            let gameActive = true;
+            
+            // Обновляем статистику
+            document.getElementById('gameRound').textContent = round;
+            document.getElementById('gameScore').textContent = score;
+            document.getElementById('gameTotal').textContent = totalPoints;
+            
+            // Начинаем первый раунд
+            startRound();
+            
+            // Функция начала раунда
+            function startRound() {
+                if (!gameActive) return;
+                
+                gameMessage.textContent = "Запоминайте последовательность...";
+                playerSequence = [];
+                showingSequence = true;
+                
+                // Добавляем случайную карточку в последовательность
+                const randomIndex = Math.floor(Math.random() * 8);
+                sequence.push(randomIndex);
+                
+                // Показываем последовательность
+                showSequence(0);
+            }
+            
+            // Функция показа последовательности
+            function showSequence(index) {
+                if (index >= sequence.length) {
+                    showingSequence = false;
+                    gameMessage.textContent = "Теперь ваша очередь! Повторите последовательность.";
+                    return;
+                }
+                
+                const cardIndex = sequence[index];
+                const card = cards[cardIndex];
+                
+                // Показываем карточку
+                card.classList.add('flipped');
+                card.innerHTML = `<i class="fas ${card.dataset.symbol}"></i>`;
+                
+                // Воспроизводим звук
+                playSound(gameSound);
+                
+                // Скрываем карточку через 800 мс
+                setTimeout(() => {
+                    card.classList.remove('flipped');
+                    card.innerHTML = `<i class="fas fa-question"></i>`;
+                    
+                    // Показываем следующую карточку через 300 мс
+                    setTimeout(() => {
+                        showSequence(index + 1);
+                    }, 300);
+                }, 800);
+            }
+            
+            // Обработчик клика по карточке
+            function handleCardClick(card) {
+                if (showingSequence || !gameActive) return;
+                
+                const index = parseInt(card.dataset.index);
+                playerSequence.push(index);
+                
+                // Показываем карточку
+                card.classList.add('flipped');
+                card.innerHTML = `<i class="fas ${card.dataset.symbol}"></i>`;
+                
+                // Воспроизводим звук
+                playSound(gameSound);
+                
+                // Проверяем, правильно ли игрок повторяет последовательность
+                const currentStep = playerSequence.length - 1;
+                if (playerSequence[currentStep] !== sequence[currentStep]) {
+                    // Неправильно - игра окончена
+                    endMemoryGame(score, totalPoints);
+                    return;
+                }
+                
+                // Если последовательность завершена правильно
+                if (playerSequence.length === sequence.length) {
+                    // Раунд пройден
+                    score++;
+                    totalPoints += 500;
+                    
+                    // Обновляем статистику
+                    document.getElementById('gameScore').textContent = score;
+                    document.getElementById('gameTotal').textContent = totalPoints;
+                    
+                    // Скрываем все карточки
+                    setTimeout(() => {
+                        cards.forEach(c => {
+                            c.classList.remove('flipped');
+                            c.innerHTML = `<i class="fas fa-question"></i>`;
+                        });
+                        
+                        // Начинаем следующий раунд
+                        round++;
+                        document.getElementById('gameRound').textContent = round;
+                        
+                        setTimeout(() => {
+                            startRound();
+                        }, 1000);
+                    }, 1000);
+                }
+            }
+            
+            // Функция завершения игры
+            function endMemoryGame(score, points) {
+                gameActive = false;
+                miniGameActive = false;
+                
+                // Показываем результат
+                const bonus = score >= 5 ? 1500 : 0; // Бонус за хороший результат
+                const totalReward = points + bonus;
+                
+                rewardMessage.innerHTML = `
+                    Вы прошли <strong>${score}</strong> раундов и заработали <strong>${points}</strong> очков!<br>
+                    ${bonus > 0 ? `<br>Бонус за отличную память: <strong>${formatNumber(bonus)}</strong> очков!` : ''}
+                `;
+                rewardAmount.textContent = `+${formatNumber(totalReward)}`;
+                
+                // Начисляем награду
+                score += totalReward;
+                totalScore += totalReward;
+                levelScore += totalReward;
+                updateScore();
+                
+                // Увеличиваем счетчик сыгранных игр
+                miniGamesPlayed++;
+                
+                // Проверяем достижения
+                checkAchievements();
+                
+                // Показываем модальное окно с наградой
+                setTimeout(() => {
+                    miniGameRewardModal.style.display = 'flex';
+                }, 1000);
+                
+                // Сохраняем игру
+                saveGame();
+            }
+            
+            // Останавливаем игру при выходе
+            document.getElementById('exitGameBtn').addEventListener('click', () => {
+                gameActive = false;
+                miniGameActive = false;
+                exitMiniGame();
+            });
+        }
+        
+        // Выход из мини-игры
+        function exitMiniGame() {
+            miniGameActive = false;
+            activeMiniGame = null;
+            activeGameContainer.classList.remove('active');
+            activeGameContainer.innerHTML = '';
+        }
+        
+        // Экспорт игры
+        function exportGame() {
+            const gameData = getGameData();
+            const dataStr = JSON.stringify(gameData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `clicker_game_save_${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification("Игра экспортирована в файл!");
+        }
+        
+        // Импорт игры
+        function importGame() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    try {
+                        const importedData = JSON.parse(event.target.result);
+                        loadImportedGame(importedData);
+                        showNotification("Игра успешно импортирована!");
+                    } catch (error) {
+                        alert("Ошибка при загрузке файла: неверный формат данных.");
+                        console.error("Ошибка импорта:", error);
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+        
+        // Загрузка импортированной игры
+        function loadImportedGame(importedData) {
+            // Основные данные
+            score = importedData.score || 0;
+            totalScore = importedData.totalScore || 0;
+            clickPower = importedData.clickPower || 1;
+            totalClicks = importedData.totalClicks || 0;
+            totalUpgrades = importedData.totalUpgrades || 0;
+            clicksPerSecond = importedData.clicksPerSecond || 0;
+            currentLevel = importedData.currentLevel || 1;
+            levelScore = importedData.levelScore || 0;
+            playTime = importedData.playTime || 0;
+            gameCompleted = importedData.gameCompleted || false;
+            miniGamesPlayed = importedData.miniGamesPlayed || 0;
+            
+            // Улучшения
+            if (importedData.upgrades) {
+                // Улучшения уровня 1
+                if (importedData.upgrades.level1) {
+                    importedData.upgrades.level1.click.forEach(savedUpgrade => {
+                        const upgrade = upgrades.level1.click.find(u => u.id === savedUpgrade.id);
+                        if (upgrade) {
+                            upgrade.count = savedUpgrade.count || 0;
+                            upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                        }
+                    });
+                    
+                    importedData.upgrades.level1.auto.forEach(savedUpgrade => {
+                        const upgrade = upgrades.level1.auto.find(u => u.id === savedUpgrade.id);
+                        if (upgrade) {
+                            upgrade.count = savedUpgrade.count || 0;
+                            upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                        }
+                    });
+                }
+                
+                // Улучшения уровня 2
+                if (importedData.upgrades.level2) {
+                    importedData.upgrades.level2.click.forEach(savedUpgrade => {
+                        const upgrade = upgrades.level2.click.find(u => u.id === savedUpgrade.id);
+                        if (upgrade) {
+                            upgrade.count = savedUpgrade.count || 0;
+                            upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                        }
+                    });
+                    
+                    importedData.upgrades.level2.auto.forEach(savedUpgrade => {
+                        const upgrade = upgrades.level2.auto.find(u => u.id === savedUpgrade.id);
+                        if (upgrade) {
+                            upgrade.count = savedUpgrade.count || 0;
+                            upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                        }
+                    });
+                }
+            }
+            
+            // Скины
+            if (importedData.skins) {
+                importedData.skins.forEach(savedSkin => {
+                    const skin = skins.find(s => s.id === savedSkin.id);
+                    if (skin) {
+                        skin.owned = savedSkin.owned || false;
+                        skin.selected = savedSkin.selected || false;
+                    }
+                });
+            }
+            
+            // Достижения
+            if (importedData.achievements) {
+                importedData.achievements.forEach(savedAchievement => {
+                    const achievement = achievements.find(a => a.id === savedAchievement.id);
+                    if (achievement) {
+                        achievement.unlocked = savedAchievement.unlocked || false;
+                    }
+                });
+            }
+            
+            // Настройки звука
+            soundEnabled = importedData.soundEnabled !== undefined ? importedData.soundEnabled : true;
+            musicEnabled = importedData.musicEnabled !== undefined ? importedData.musicEnabled : true;
+            
+            // Текущий скин
+            currentSkin = importedData.currentSkin || 'default';
+            
+            // Обновляем интерфейс в зависимости от уровня
+            if (currentLevel === 2) {
+                clickerSection.classList.add('level2');
+                clickerButton.classList.add('level2');
+                levelGoal = 130000;
+            } else {
+                levelGoal = 75000;
+            }
+            
+            // Применяем текущий скин
+            selectSkin(currentSkin);
+            
+            // Обновляем интерфейс
+            updateLevelDisplay();
+            updateScore();
+            clickPowerElement.textContent = clickPower;
+            clicksPerSecondElement.textContent = clicksPerSecond;
+            updateStats();
+            updatePlayTime();
+            initUpgrades();
+            initAchievements();
+            initSkins();
+            initMiniGames();
+            
+            // Устанавливаем состояние кнопок звука
+            if (musicEnabled) {
+                musicBtn.classList.add('active');
+                backgroundMusic.volume = 0.3;
+                setTimeout(() => {
+                    if (musicEnabled) {
+                        backgroundMusic.play().catch(e => {
+                            console.log("Автовоспроизведение музыки заблокировано:", e);
+                            musicEnabled = false;
+                            musicBtn.classList.remove('active');
+                        });
+                    }
+                }, 1000);
+            } else {
+                musicBtn.classList.remove('active');
+                backgroundMusic.pause();
+            }
+            
+            if (soundEnabled) {
+                soundBtn.classList.add('active');
+            } else {
+                soundBtn.classList.remove('active');
+            }
+            
+            // Сохраняем игру
+            saveGame();
+            
+            // Показываем уведомление
+            showNotification("Игра успешно импортирована!");
+        }
+        
+        // Получение данных игры для экспорта
+        function getGameData() {
+            return {
+                score,
+                totalScore,
+                clickPower,
+                totalClicks,
+                totalUpgrades,
+                clicksPerSecond,
+                currentLevel,
+                levelScore,
+                playTime,
+                gameCompleted,
+                miniGamesPlayed,
+                upgrades,
+                achievements,
+                skins,
+                currentSkin,
+                soundEnabled,
+                musicEnabled,
+                exportDate: new Date().toISOString(),
+                version: "1.3"
+            };
+        }
+        
+        // Сброс игры
+        function resetGame() {
+            // Сброс переменных
+            score = 0;
+            totalScore = 0;
+            clickPower = 1;
+            totalClicks = 0;
+            totalUpgrades = 0;
+            clicksPerSecond = 0;
+            currentLevel = 1;
+            levelGoal = 75000; // Изменено с 50000 на 75000
+            levelScore = 0;
+            playTime = 0;
+            gameCompleted = false;
+            miniGamesPlayed = 0;
+            
+            // Сброс улучшений уровня 1
+            upgrades.level1.click.forEach(upgrade => {
+                upgrade.count = 0;
+                // Восстанавливаем базовую стоимость
+                switch(upgrade.id) {
+                    case 1: upgrade.cost = 10; break;
+                    case 2: upgrade.cost = 50; break;
+                    case 3: upgrade.cost = 200; break;
+                    case 4: upgrade.cost = 1000; break;
+                    case 5: upgrade.cost = 5000; break;
+                }
+            });
+            
+            upgrades.level1.auto.forEach(upgrade => {
+                upgrade.count = 0;
+                // Восстанавливаем базовую стоимость
+                switch(upgrade.id) {
+                    case 6: upgrade.cost = 50; break;
+                    case 7: upgrade.cost = 200; break;
+                    case 8: upgrade.cost = 1000; break;
+                    case 9: upgrade.cost = 5000; break;
+                    case 10: upgrade.cost = 20000; break;
+                }
+            });
+            
+            // Сброс скинов (оставляем только стандартный)
+            skins.forEach(skin => {
+                if (skin.id === 'default') {
+                    skin.owned = true;
+                    skin.selected = true;
+                } else {
+                    skin.owned = false;
+                    skin.selected = false;
+                }
+            });
+            
+            // Сброс достижений
+            achievements.forEach(achievement => {
+                achievement.unlocked = false;
+            });
+            
+            // Сброс уведомлений
+            notifications = [
+                { id: 1, title: "Добро пожаловать!", message: "Игра была обновлена до версии 1.3!", read: false, date: new Date() },
+                { id: 2, title: "Новые мини-игры", message: "Добавлены 3 новые мини-игры! Проверьте вкладку 'Мини-игры'.", read: false, date: new Date() },
+                { id: 3, title: "Исправление баланса", message: "Баланс уровней изменен: 1 уровень - 75K, 2 уровень - 130K.", read: false, date: new Date() }
+            ];
+            
+            // Обновление интерфейса
+            updateLevelDisplay();
+            initUpgrades();
+            updateScore();
+            clickPowerElement.textContent = clickPower;
+            clicksPerSecondElement.textContent = clicksPerSecond;
+            updateStats();
+            updatePlayTime();
+            initAchievements();
+            initSkins();
+            initMiniGames();
+            initNotifications();
+            
+            // Применяем стандартный скин
+            selectSkin('default');
+            
+            // Визуальный сброс
+            clickerSection.classList.remove('level2');
+            clickerButton.classList.remove('level2');
+            
+            // Переключаемся на основную вкладку
+            switchTab('main');
+            
+            // Сохранение
+            saveGame();
+            
+            // Показываем уведомление
+            showNotification("Игра сброшена к начальному состоянию!");
+        }
+        
+        // Сохранение игры
+        function saveGame() {
+            const gameData = getGameData();
+            localStorage.setItem('clickerGame_v1_3', JSON.stringify(gameData));
+        }
+        
+        // Загрузка игры
+        function loadGame() {
+            // Пробуем загрузить новую версию
+            let savedData = localStorage.getItem('clickerGame_v1_3');
+            
+            // Если нет новой версии, пробуем старую
+            if (!savedData) {
+                savedData = localStorage.getItem('clickerGameWithLevelsAndSkins');
+            }
+            
+            if (!savedData) {
+                savedData = localStorage.getItem('clickerGameWithLevels');
+            }
+            
+            if (!savedData) {
+                savedData = localStorage.getItem('clickerGame');
+            }
+            
+            if (savedData) {
+                try {
+                    const gameData = JSON.parse(savedData);
+                    
+                    // Основные данные
+                    score = gameData.score || 0;
+                    totalScore = gameData.totalScore || 0;
+                    clickPower = gameData.clickPower || 1;
+                    totalClicks = gameData.totalClicks || 0;
+                    totalUpgrades = gameData.totalUpgrades || 0;
+                    clicksPerSecond = gameData.clicksPerSecond || 0;
+                    currentLevel = gameData.currentLevel || 1;
+                    levelScore = gameData.levelScore || 0;
+                    playTime = gameData.playTime || 0;
+                    gameCompleted = gameData.gameCompleted || false;
+                    miniGamesPlayed = gameData.miniGamesPlayed || 0;
+                    
+                    // Улучшения
+                    if (gameData.upgrades) {
+                        // Улучшения уровня 1
+                        if (gameData.upgrades.level1) {
+                            gameData.upgrades.level1.click.forEach(savedUpgrade => {
+                                const upgrade = upgrades.level1.click.find(u => u.id === savedUpgrade.id);
+                                if (upgrade) {
+                                    upgrade.count = savedUpgrade.count || 0;
+                                    upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                                }
+                            });
+                            
+                            gameData.upgrades.level1.auto.forEach(savedUpgrade => {
+                                const upgrade = upgrades.level1.auto.find(u => u.id === savedUpgrade.id);
+                                if (upgrade) {
+                                    upgrade.count = savedUpgrade.count || 0;
+                                    upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                                }
+                            });
+                        }
+                        
+                        // Улучшения уровня 2
+                        if (gameData.upgrades.level2) {
+                            gameData.upgrades.level2.click.forEach(savedUpgrade => {
+                                const upgrade = upgrades.level2.click.find(u => u.id === savedUpgrade.id);
+                                if (upgrade) {
+                                    upgrade.count = savedUpgrade.count || 0;
+                                    upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                                }
+                            });
+                            
+                            gameData.upgrades.level2.auto.forEach(savedUpgrade => {
+                                const upgrade = upgrades.level2.auto.find(u => u.id === savedUpgrade.id);
+                                if (upgrade) {
+                                    upgrade.count = savedUpgrade.count || 0;
+                                    upgrade.cost = savedUpgrade.cost || upgrade.cost;
+                                }
+                            });
+                        }
+                    }
+                    
+                    // Скины
+                    if (gameData.skins) {
+                        gameData.skins.forEach(savedSkin => {
+                            const skin = skins.find(s => s.id === savedSkin.id);
+                            if (skin) {
+                                skin.owned = savedSkin.owned || false;
+                                skin.selected = savedSkin.selected || false;
+                            }
+                        });
+                    }
+                    
+                    // Достижения
+                    if (gameData.achievements) {
+                        gameData.achievements.forEach(savedAchievement => {
+                            const achievement = achievements.find(a => a.id === savedAchievement.id);
+                            if (achievement) {
+                                achievement.unlocked = savedAchievement.unlocked || false;
+                            }
+                        });
+                    }
+                    
+                    // Настройки звука
+                    soundEnabled = gameData.soundEnabled !== undefined ? gameData.soundEnabled : true;
+                    musicEnabled = gameData.musicEnabled !== undefined ? gameData.musicEnabled : true;
+                    
+                    // Текущий скин
+                    currentSkin = gameData.currentSkin || 'default';
+                    
+                    // Обновляем интерфейс в зависимости от уровня
+                    if (currentLevel === 2) {
+                        clickerSection.classList.add('level2');
+                        clickerButton.classList.add('level2');
+                        levelGoal = 130000;
+                    } else {
+                        levelGoal = 75000;
+                    }
+                    
+                    // Применяем текущий скин
+                    selectSkin(currentSkin);
+                } catch (error) {
+                    console.error("Ошибка загрузки сохранения:", error);
+                    // В случае ошибки начинаем новую игру
+                    resetGame();
+                }
+            }
+        }
+        
+        // Запуск игры при загрузке страницы
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
